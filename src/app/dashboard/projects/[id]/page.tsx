@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 interface ProjectMember {
@@ -53,6 +53,7 @@ function formatDue(iso: string | null): string | null {
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
   const projectId = params?.id;
+  const router = useRouter();
 
   const [project, setProject] = useState<ProjectDetail | null>(null);
   const [role, setRole] = useState<string | null>(null);
@@ -65,14 +66,23 @@ export default function ProjectDetailPage() {
   const [taskDue, setTaskDue] = useState("");
   const [taskAssignee, setTaskAssignee] = useState("");
 
+  // Form edit proyek
+  const [showEdit, setShowEdit] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+
   const load = useCallback(async () => {
     if (!projectId) return;
     const [detailRes, meRes] = await Promise.all([
       fetch(`/api/projects/${projectId}`),
       fetch("/api/auth/me"),
     ]);
-    if (detailRes.ok) setProject((await detailRes.json()).project);
-    else setError("Gagal memuat proyek");
+    if (detailRes.ok) {
+      const detail = (await detailRes.json()).project as ProjectDetail;
+      setProject(detail);
+      setEditName(detail.name);
+      setEditDescription(detail.description);
+    } else setError("Gagal memuat proyek");
     if (meRes.ok) {
       const me = (await meRes.json()).user;
       setRole(me.role);
@@ -87,6 +97,35 @@ export default function ProjectDetailPage() {
   const isAdmin = role === "ADMIN";
   const isOwnerManager = role === "MANAGER" && project?.ownerId === myId;
   const canManageProject = isAdmin || isOwnerManager;
+
+  async function onEditProject(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const res = await fetch(`/api/projects/${projectId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: editName, description: editDescription }),
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? "Gagal menyimpan perubahan proyek");
+      return;
+    }
+    setShowEdit(false);
+    await load();
+  }
+
+  async function onDeleteProject() {
+    if (!confirm("Hapus proyek ini beserta seluruh anggota dan tugasnya?")) return;
+    setError(null);
+    const res = await fetch(`/api/projects/${projectId}`, { method: "DELETE" });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? "Gagal menghapus proyek");
+      return;
+    }
+    router.push("/dashboard/projects");
+  }
 
   async function onAddMember(e: FormEvent) {
     e.preventDefault();
@@ -193,10 +232,56 @@ export default function ProjectDetailPage() {
             {project.description || "Tanpa deskripsi"} — Pemilik: {project.owner.name}
           </p>
         </div>
-        <Link href="/dashboard/tasks" className="btn-secondary">
-          Kelola Semua Tugas
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dashboard/tasks" className="btn-secondary">
+            Kelola Semua Tugas
+          </Link>
+          {canManageProject && (
+            <button className="btn-secondary" onClick={() => setShowEdit((v) => !v)}>
+              {showEdit ? "Tutup Edit" : "Edit Proyek"}
+            </button>
+          )}
+          {isAdmin && (
+            <button className="btn-secondary text-red-600" onClick={onDeleteProject}>
+              Hapus Proyek
+            </button>
+          )}
+        </div>
       </div>
+
+      {showEdit && canManageProject && (
+        <form onSubmit={onEditProject} className="card space-y-4">
+          <h2 className="font-semibold text-slate-800">Edit Proyek</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="edit-project-name">
+                Nama Proyek
+              </label>
+              <input
+                id="edit-project-name"
+                required
+                className="input"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="label" htmlFor="edit-project-desc">
+                Deskripsi
+              </label>
+              <input
+                id="edit-project-desc"
+                className="input"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+              />
+            </div>
+          </div>
+          <button type="submit" className="btn-primary">
+            Simpan Perubahan
+          </button>
+        </form>
+      )}
 
       {error && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>

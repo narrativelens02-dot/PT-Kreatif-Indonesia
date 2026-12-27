@@ -73,6 +73,7 @@ export default function TasksPage() {
 
   const [statusFilter, setStatusFilter] = useState("");
   const [projectFilter, setProjectFilter] = useState("");
+  const [assigneeFilter, setAssigneeFilter] = useState("");
 
   // Form buat tugas baru
   const [title, setTitle] = useState("");
@@ -96,6 +97,7 @@ export default function TasksPage() {
     const params = new URLSearchParams();
     if (statusFilter) params.set("status", statusFilter);
     if (projectFilter) params.set("projectId", projectFilter);
+    if (assigneeFilter) params.set("assigneeId", assigneeFilter);
     const tasksUrl = params.toString()
       ? `/api/tasks?${params.toString()}`
       : "/api/tasks";
@@ -107,7 +109,7 @@ export default function TasksPage() {
     if (tasksRes.ok) setTasks((await tasksRes.json()).tasks);
     if (projectsRes.ok) setProjects((await projectsRes.json()).projects);
     if (meRes.ok) setRole((await meRes.json()).user.role);
-  }, [statusFilter, projectFilter]);
+  }, [statusFilter, projectFilter, assigneeFilter]);
 
   useEffect(() => {
     load();
@@ -117,6 +119,15 @@ export default function TasksPage() {
     const project = projects.find((p) => String(p.id) === String(pid));
     return project ? project.members.map((m) => m.user) : [];
   }
+
+  // Daftar anggota unik dari semua proyek yang terlihat (untuk filter assignee).
+  const memberMap = new Map<number, ProjectMemberUser>();
+  projects.forEach((p) =>
+    p.members.forEach((m) => memberMap.set(m.user.id, m.user))
+  );
+  const allMembers: ProjectMemberUser[] = Array.from(memberMap.values()).sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -250,6 +261,24 @@ export default function TasksPage() {
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label" htmlFor="filter-assignee">
+            Filter Anggota
+          </label>
+          <select
+            id="filter-assignee"
+            className="input"
+            value={assigneeFilter}
+            onChange={(e) => setAssigneeFilter(e.target.value)}
+          >
+            <option value="">Semua anggota</option>
+            {allMembers.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
               </option>
             ))}
           </select>
@@ -500,14 +529,6 @@ export default function TasksPage() {
         {tasks.length === 0 && (
           <p className="text-sm text-slate-500">Belum ada tugas yang ditampilkan.</p>
         )}
-      </div>
-
-      <div className="card">
-        <h3 className="font-semibold text-slate-800">Filter per Anggota</h3>
-        <p className="mt-1 text-sm text-slate-600">
-          Untuk melihat tugas setiap anggota tim, buka menu{" "}
-          <span className="font-medium text-brand-700">Tim</span> di navigasi atas.
-        </p>
       </div>
     </div>
   );

@@ -55,6 +55,9 @@ export default function TeamPage() {
   const [tasksByUser, setTasksByUser] = useState<Record<number, MemberTask[]>>({});
   const [tasksLoading, setTasksLoading] = useState(false);
 
+  // Tugas yang belum di-assign ke anggota mana pun (untuk dibagikan)
+  const [unassignedTasks, setUnassignedTasks] = useState<MemberTask[]>([]);
+
   const isAdmin = role === "ADMIN";
 
   const load = useCallback(async () => {
@@ -67,6 +70,12 @@ export default function TeamPage() {
     const usersRes = await fetch("/api/users");
     if (usersRes.ok) setUsers((await usersRes.json()).users);
     else setError("Gagal memuat daftar tim");
+
+    const tasksRes = await fetch("/api/tasks");
+    if (tasksRes.ok) {
+      const all = (await tasksRes.json()).tasks as (MemberTask & { assignee: unknown })[];
+      setUnassignedTasks(all.filter((t) => !t.assignee));
+    }
   }, []);
 
   useEffect(() => {
@@ -319,6 +328,34 @@ export default function TeamPage() {
           <p className="text-sm text-slate-500">Belum ada anggota tim.</p>
         )}
       </div>
+
+      <section className="card space-y-3">
+        <h2 className="font-semibold text-slate-800">
+          Tugas Belum Di-assign ({unassignedTasks.length})
+        </h2>
+        {unassignedTasks.length === 0 ? (
+          <p className="text-sm text-slate-600">
+            Semua tugas sudah memiliki assignee. Bagus!
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {unassignedTasks.map((t) => (
+              <li
+                key={t.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 px-3 py-2 text-sm"
+              >
+                <span className="font-medium text-slate-800">{t.title}</span>
+                <span className="flex flex-wrap gap-2 text-xs">
+                  <span className="badge bg-slate-100 text-slate-600">{t.project.name}</span>
+                  <span className={`badge ${STATUS_BADGE[t.status] ?? ""}`}>
+                    {STATUS_LABEL[t.status] ?? t.status}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
