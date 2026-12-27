@@ -6,3 +6,4 @@ out
 prisma/dev.db
 *.tsbuildinfo
 next-env.d.ts
+.neon
