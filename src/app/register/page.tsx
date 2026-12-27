@@ -62,19 +62,6 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {/* Info akun seed — tampilkan di development */}
-        <div className="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-xs text-brand-700">
-          <p className="font-semibold">Akun yang sudah ada:</p>
-          <p>admin@kreatif.id · manager@kreatif.id · hrd@kreatif.id · member@kreatif.id</p>
-          <p className="mt-1">Password semua: <span className="font-mono font-bold">password123</span></p>
-          <p className="mt-1">
-            Punya akun?{" "}
-            <Link href="/login" className="font-semibold underline">
-              Masuk di sini
-            </Link>
-          </p>
-        </div>
-
         <form onSubmit={onSubmit} className="card space-y-4">
           <div>
             <label className="label" htmlFor="name">Nama Lengkap</label>

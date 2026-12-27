@@ -4,7 +4,11 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const hash = await bcrypt.hash("password123", 12);
+  const seedPassword = process.env.SEED_PASSWORD;
+  if (!seedPassword || seedPassword.length < 8) {
+    throw new Error("SEED_PASSWORD wajib diisi (minimal 8 karakter) sebelum menjalankan seed.");
+  }
+  const hash = await bcrypt.hash(seedPassword, 12);
 
   // ── Users ────────────────────────────────────────────────────────────────
   const admin = await prisma.user.upsert({
@@ -126,7 +130,7 @@ async function main() {
   });
 
   console.log(`Seed selesai.
-Akun (semua password: password123):
+Akun yang dibuat/diperbarui (menggunakan SEED_PASSWORD):
   admin@kreatif.id   → ADMIN
   manager@kreatif.id → MANAGER
   hrd@kreatif.id     → HRD

@@ -47,8 +47,9 @@ npm run db:seed        # data awal (opsional)
 npm run dev
 ```
 
-Buka http://localhost:3000. Akun seed (password: `password123`):
-`admin@kreatif.id` (ADMIN) · `manager@kreatif.id` (MANAGER) · `member@kreatif.id` (MEMBER)
+Buka http://localhost:3000. Untuk menjalankan seed, atur `SEED_PASSWORD` terlebih dahulu (minimal 8 karakter), misalnya:
+`SEED_PASSWORD="<password-kuat>" npm run db:seed`
+Akun seed yang dibuat: `admin@kreatif.id` (ADMIN) · `manager@kreatif.id` (MANAGER) · `hrd@kreatif.id` (HRD) · `member@kreatif.id` (MEMBER)
 
 ## Database (Neon PostgreSQL)
 

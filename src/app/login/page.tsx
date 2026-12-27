@@ -4,20 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 
-const SEED_ACCOUNTS = [
-  { role: "ADMIN",   email: "admin@kreatif.id"   },
-  { role: "MANAGER", email: "manager@kreatif.id" },
-  { role: "HRD",     email: "hrd@kreatif.id"     },
-  { role: "MEMBER",  email: "member@kreatif.id"  },
-];
-
-const ROLE_BADGE: Record<string, string> = {
-  ADMIN:   "bg-red-100 text-red-700",
-  MANAGER: "bg-purple-100 text-purple-700",
-  HRD:     "bg-brand-100 text-brand-700",
-  MEMBER:  "bg-emerald-100 text-emerald-700",
-};
-
 function sanitizeRedirect(rawFrom: string | null): string {
   if (!rawFrom || !rawFrom.startsWith("/") || rawFrom.startsWith("//")) {
     return "/dashboard";
@@ -66,13 +52,6 @@ function LoginForm() {
     window.location.assign(from);
   }
 
-  // Quick-fill dari kartu akun seed
-  function fillAccount(acc: { email: string }) {
-    setEmail(acc.email);
-    setPassword("password123");
-    setError(null);
-  }
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4 py-8">
       <div className="w-full max-w-md space-y-5">
@@ -90,27 +69,6 @@ function LoginForm() {
             Silakan masuk untuk melanjutkan ke halaman yang diminta.
           </p>
         )}
-
-        {/* Kartu akun seed — klik untuk auto-fill */}
-        <div className="rounded-xl border border-brand-200 bg-white/80 p-3 shadow-sm">
-          <p className="mb-2 text-xs font-semibold text-brand-700">
-            Akun demo (klik untuk isi otomatis, password: password123)
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {SEED_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                disabled={loading}
-                onClick={() => fillAccount(acc)}
-                className="flex items-center gap-2 rounded-lg border border-brand-200 bg-white px-3 py-2 text-left text-xs transition hover:bg-brand-50 disabled:opacity-60"
-              >
-                <span className={`badge ${ROLE_BADGE[acc.role]}`}>{acc.role}</span>
-                <span className="truncate text-slate-600">{acc.email.split("@")[0]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         <form onSubmit={onSubmit} className="card space-y-4">
           <div>
