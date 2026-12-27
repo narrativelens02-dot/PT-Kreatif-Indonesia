@@ -41,23 +41,24 @@ export function LandingHeader() {
         scrolled ? "py-2.5 shadow-md" : "py-4 shadow-none"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
-          className={`font-bold text-brand-700 transition-all duration-300 hover:text-brand-800 ${
-            scrolled ? "text-base" : "text-lg"
+          className={`truncate font-bold text-brand-700 transition-all duration-300 hover:text-brand-800 ${
+            scrolled ? "text-sm sm:text-base" : "text-base sm:text-lg"
           }`}
         >
-          PT Kreatif Indonesia<span className="text-slate-400"> / PM Platform</span>
+          PT Kreatif Indonesia
+          <span className="hidden text-slate-400 sm:inline"> / PM Platform</span>
         </Link>
 
-        <nav className="flex items-center gap-3">
+        <nav className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700 sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm"
             >
               Jelajahi
               <svg
@@ -102,10 +103,10 @@ export function LandingHeader() {
             )}
           </div>
 
-          <Link href="/login" className="btn-secondary">
+          <Link href="/login" className="btn-secondary px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
             Masuk
           </Link>
-          <Link href="/register" className="btn-primary">
+          <Link href="/register" className="btn-primary px-3 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm">
             Daftar
           </Link>
         </nav>

@@ -30,24 +30,24 @@ export default function HomePage() {
     <main className="flex min-h-screen flex-col bg-white">
       <LandingHeader />
 
-      <section className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-6 px-6 py-20 text-center">
+      <section className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-5 px-4 py-12 text-center sm:gap-6 sm:px-6 sm:py-20">
         <ScrollReveal>
           <p className="badge bg-brand-100 text-brand-700">Web Application (SaaS)</p>
         </ScrollReveal>
         <ScrollReveal delay={80}>
-          <h1 className="max-w-2xl text-4xl font-bold text-slate-900">
+          <h1 className="max-w-2xl text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">
             Kelola proyek dan tugas tim Anda dalam satu platform
           </h1>
         </ScrollReveal>
         <ScrollReveal delay={160}>
-          <p className="max-w-xl text-slate-600">
+          <p className="max-w-xl text-sm text-slate-600 sm:text-base">
             Authentication aman dengan password hashing dan role-based access control,
             plus dashboard statistik: total proyek, total tugas, tugas selesai, dan tugas
             yang sedang dikerjakan.
           </p>
         </ScrollReveal>
         <ScrollReveal delay={240}>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <Link href="/register" className="btn-primary">
               Mulai Gratis
             </Link>
@@ -58,8 +58,8 @@ export default function HomePage() {
         </ScrollReveal>
       </section>
 
-      <section id="fitur" className="border-t border-slate-100 bg-slate-50/70 py-16">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="fitur" className="border-t border-slate-100 bg-slate-50/70 py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <ScrollReveal>
             <h2 className="text-center text-2xl font-bold text-slate-900">Fitur Utama</h2>
             <p className="mt-2 text-center text-sm text-slate-500">
@@ -79,8 +79,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="alur-kerja" className="border-t border-slate-100 py-16">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="alur-kerja" className="border-t border-slate-100 py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <ScrollReveal>
             <h2 className="text-center text-2xl font-bold text-slate-900">Alur Kerja KPI Mingguan</h2>
             <p className="mt-2 text-center text-sm text-slate-500">
