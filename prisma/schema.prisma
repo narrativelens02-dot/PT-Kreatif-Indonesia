@@ -68,6 +68,7 @@ model Task {
   // LOW | MEDIUM | HIGH
   priority    String    @default("MEDIUM")
   dueDate     DateTime?
+  completedAt DateTime? // diisi otomatis saat status menjadi DONE
   projectId   Int
   project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   assigneeId  Int?

@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireSession, resolveUser } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { isWeekFinalized } from "@/lib/finalization";
 import { toWeekYear } from "@/lib/rbac";
 
 export async function GET(req: NextRequest) {
@@ -63,6 +64,13 @@ export async function POST(req: NextRequest) {
   }
 
   const weekYear = toWeekYear();
+
+  if (await isWeekFinalized(weekYear)) {
+    return NextResponse.json(
+      { error: "Minggu ini sudah difinalisasi, data tidak bisa diubah" },
+      { status: 409 }
+    );
+  }
 
   const submission = await prisma.workSubmission.create({
     data: { taskId, submittedBy: user.id, content, fileUrl, weekYear },

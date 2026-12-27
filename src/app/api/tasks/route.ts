@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
   }
 
   const task = await prisma.task.create({
-    data: { title, description, projectId, assigneeId, priority, status, dueDate },
+    data: { title, description, projectId, assigneeId, priority, status, dueDate, completedAt: status === "DONE" ? new Date() : null },
     include: {
       project: { select: { id: true, name: true } },
       assignee: { select: { id: true, name: true } },

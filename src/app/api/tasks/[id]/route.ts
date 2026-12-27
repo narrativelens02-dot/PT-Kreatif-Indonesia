@@ -29,7 +29,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const body = await req.json().catch(() => null);
   const data: Record<string, unknown> = {};
 
-  if (isTaskStatus(body?.status)) data.status = body.status;
+  if (isTaskStatus(body?.status)) {
+    data.status = body.status;
+    // Catat waktu selesai hanya saat status berpindah ke/dari DONE
+    if (body.status === "DONE" && task.status !== "DONE") data.completedAt = new Date();
+    if (body.status !== "DONE") data.completedAt = null;
+  }
 
   // Field selain status (judul, deskripsi, prioritas, assignee, due date)
   // hanya boleh diubah oleh ADMIN/MANAGER.

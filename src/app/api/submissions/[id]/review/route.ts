@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireSession, resolveUser } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { isWeekFinalized } from "@/lib/finalization";
 import { can, isReviewStatus } from "@/lib/rbac";
 
 type Params = { params: Promise<{ id: string }> };
@@ -46,6 +47,13 @@ export async function POST(req: NextRequest, { params }: Params) {
 
   const submission = await prisma.workSubmission.findUnique({ where: { id: Number(id) } });
   if (!submission) return NextResponse.json({ error: "Submission tidak ditemukan" }, { status: 404 });
+
+  if (await isWeekFinalized(submission.weekYear)) {
+    return NextResponse.json(
+      { error: "Minggu ini sudah difinalisasi, data tidak bisa diubah" },
+      { status: 409 }
+    );
+  }
 
   const body = await req.json().catch(() => null);
   const qualityScore      = clamp(body?.qualityScore);
