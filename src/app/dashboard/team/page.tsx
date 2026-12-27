@@ -59,6 +59,7 @@ export default function TeamPage() {
   const [unassignedTasks, setUnassignedTasks] = useState<MemberTask[]>([]);
 
   const isAdmin = role === "ADMIN";
+  const canAddUser = role === "ADMIN" || role === "HRD";
 
   const load = useCallback(async () => {
     const meRes = await fetch("/api/auth/me");
@@ -154,7 +155,7 @@ export default function TeamPage() {
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-slate-900">Tim</h1>
         <p className="card text-sm text-slate-600">
-          Daftar tim hanya dapat dilihat oleh Admin dan Manager.
+          Daftar tim hanya dapat dilihat oleh Admin, Manager, dan HRD.
         </p>
       </div>
     );
@@ -173,7 +174,7 @@ export default function TeamPage() {
         <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>
       )}
 
-      {isAdmin && (
+      {canAddUser && (
         <form onSubmit={onAddMember} className="card space-y-4">
           <h2 className="font-semibold text-slate-800">Tambah Anggota Baru</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

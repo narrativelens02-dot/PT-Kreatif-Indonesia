@@ -9,10 +9,13 @@ interface Me {
 }
 
 const NAV = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/dashboard/projects", label: "Proyek" },
-  { href: "/dashboard/tasks", label: "Tugas" },
-  { href: "/dashboard/team", label: "Tim" },
+  { href: "/dashboard",          label: "Dashboard" },
+  { href: "/dashboard/projects", label: "Proyek"    },
+  { href: "/dashboard/tasks",    label: "Tugas"     },
+  { href: "/dashboard/submissions", label: "Pekerjaan" },
+  { href: "/dashboard/kpi",      label: "KPI"       },
+  { href: "/dashboard/reports",  label: "Laporan"   },
+  { href: "/dashboard/team",     label: "Tim"       },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

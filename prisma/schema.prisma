@@ -1,4 +1,4 @@
-// Skema database Project Management Platform
+// Skema database Project Management Platform + KPI System
 // Role/status disimpan sebagai String agar portabel lintas provider.
 
 generator client {
@@ -11,21 +11,28 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+// ─── Users ───────────────────────────────────────────────────────────────────
 model User {
   id           Int      @id @default(autoincrement())
   name         String
   email        String   @unique
   passwordHash String
-  role         String   @default("MEMBER") // ADMIN | MANAGER | MEMBER
+  // ADMIN | MANAGER | MEMBER | HRD
+  role         String   @default("MEMBER")
   createdAt    DateTime @default(now())
 
-  ownedProjects  Project[]       @relation("ProjectOwner")
-  memberships   ProjectMember[]
-  assignedTasks Task[]           @relation("TaskAssignee")
+  ownedProjects   Project[]       @relation("ProjectOwner")
+  memberships     ProjectMember[]
+  assignedTasks   Task[]          @relation("TaskAssignee")
+  submissions     WorkSubmission[]
+  reviews         ChecklistReview[] @relation("ReviewerReviews")
+  kpiScores       KpiScore[]
+  finalizations   WeeklyFinalization[] @relation("FinalizerFinalizations")
 
   @@map("users")
 }
 
+// ─── Projects ────────────────────────────────────────────────────────────────
 model Project {
   id          Int      @id @default(autoincrement())
   name        String
@@ -34,8 +41,8 @@ model Project {
   owner       User     @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
 
-  members ProjectMember[]
-  tasks   Task[]
+  members     ProjectMember[]
+  tasks       Task[]
 
   @@map("projects")
 }
@@ -51,19 +58,99 @@ model ProjectMember {
   @@map("project_members")
 }
 
+// ─── Tasks ───────────────────────────────────────────────────────────────────
 model Task {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   title       String
-  description String   @default("")
-  status      String   @default("TODO") // TODO | IN_PROGRESS | DONE
-  priority    String   @default("MEDIUM") // LOW | MEDIUM | HIGH
+  description String    @default("")
+  // TODO | IN_PROGRESS | DONE
+  status      String    @default("TODO")
+  // LOW | MEDIUM | HIGH
+  priority    String    @default("MEDIUM")
   dueDate     DateTime?
   projectId   Int
-  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
   assigneeId  Int?
-  assignee    User?    @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  assignee    User?     @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  submissions WorkSubmission[]
 
   @@map("tasks")
+}
+
+// ─── Work Submissions (Karyawan kirim hasil pekerjaan) ───────────────────────
+model WorkSubmission {
+  id          Int       @id @default(autoincrement())
+  taskId      Int
+  task        Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  submittedBy Int
+  employee    User      @relation(fields: [submittedBy], references: [id], onDelete: Cascade)
+  content     String    // deskripsi / catatan hasil pekerjaan
+  fileUrl     String?   // URL lampiran (opsional)
+  weekYear    String    // format "YYYY-WW" misal "2026-01"
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  review      ChecklistReview?
+
+  @@map("work_submissions")
+}
+
+// ─── Checklist Reviews (Manager review submission) ───────────────────────────
+model ChecklistReview {
+  id           Int            @id @default(autoincrement())
+  submissionId Int            @unique
+  submission   WorkSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewerId   Int
+  reviewer     User           @relation("ReviewerReviews", fields: [reviewerId], references: [id], onDelete: Cascade)
+
+  // Checklist item scores (0–100 each)
+  qualityScore     Int  @default(0)   // Kualitas hasil kerja
+  timelinessScore  Int  @default(0)   // Ketepatan waktu
+  completenessScore Int @default(0)   // Kelengkapan pekerjaan
+  collaborationScore Int @default(0)  // Kolaborasi tim
+  initiativeScore  Int  @default(0)   // Inisiatif & inovasi
+
+  notes      String   @default("")   // catatan reviewer
+  // PENDING | APPROVED | REVISION
+  status     String   @default("PENDING")
+  reviewedAt DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("checklist_reviews")
+}
+
+// ─── KPI Scores (dihitung per minggu per karyawan) ───────────────────────────
+// Rumus KPI:
+//   raw     = (quality*0.30 + timeliness*0.25 + completeness*0.20 + collab*0.15 + initiative*0.10)
+//   bonus   = +5 jika semua tugas minggu itu DONE, +3 jika 0 tugas terlambat
+//   final   = MIN(raw + bonus, 100)
+model KpiScore {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekYear   String   // "YYYY-WW"
+  rawScore   Float
+  bonus      Float    @default(0)
+  finalScore Float
+  breakdown  Json     // { quality, timeliness, completeness, collaboration, initiative, tasksDone, tasksLate }
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, weekYear])
+  @@map("kpi_scores")
+}
+
+// ─── Weekly Finalization ──────────────────────────────────────────────────────
+model WeeklyFinalization {
+  id          Int      @id @default(autoincrement())
+  weekYear    String   @unique   // "YYYY-WW"
+  finalizedBy Int
+  finalizer   User     @relation("FinalizerFinalizations", fields: [finalizedBy], references: [id], onDelete: Cascade)
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@map("weekly_finalizations")
 }

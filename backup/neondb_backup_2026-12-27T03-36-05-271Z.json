@@ -1,0 +1,102 @@
+{
+  "exportedAt": "2026-12-27T03:36:05.269Z",
+  "database": "postgresql://***@ep-curly-water-bna1yfk0-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+  "counts": {
+    "users": 3,
+    "projects": 1,
+    "projectMembers": 3,
+    "tasks": 3
+  },
+  "data": {
+    "users": [
+      {
+        "id": 1,
+        "name": "Admin Kreatif",
+        "email": "admin@kreatif.id",
+        "passwordHash": "[REDACTED]",
+        "role": "ADMIN",
+        "createdAt": "2026-12-27T02:56:53.092Z"
+      },
+      {
+        "id": 2,
+        "name": "Manager Budi",
+        "email": "manager@kreatif.id",
+        "passwordHash": "[REDACTED]",
+        "role": "MANAGER",
+        "createdAt": "2026-12-27T02:56:55.587Z"
+      },
+      {
+        "id": 3,
+        "name": "Member Sinta",
+        "email": "member@kreatif.id",
+        "passwordHash": "[REDACTED]",
+        "role": "MEMBER",
+        "createdAt": "2026-12-27T02:56:57.059Z"
+      }
+    ],
+    "projects": [
+      {
+        "id": 1,
+        "name": "Website Company Profile",
+        "description": "Pembuatan website profil perusahaan PT Kreatif Indonesia.",
+        "ownerId": 1,
+        "createdAt": "2026-12-27T02:56:59.143Z"
+      }
+    ],
+    "projectMembers": [
+      {
+        "id": 1,
+        "projectId": 1,
+        "userId": 1
+      },
+      {
+        "id": 2,
+        "projectId": 1,
+        "userId": 2
+      },
+      {
+        "id": 3,
+        "projectId": 1,
+        "userId": 3
+      }
+    ],
+    "tasks": [
+      {
+        "id": 1,
+        "title": "Desain wireframe homepage",
+        "description": "",
+        "status": "DONE",
+        "priority": "HIGH",
+        "dueDate": null,
+        "projectId": 1,
+        "assigneeId": 3,
+        "createdAt": "2026-12-27T02:57:01.628Z",
+        "updatedAt": "2026-12-27T02:57:01.628Z"
+      },
+      {
+        "id": 2,
+        "title": "Implementasi halaman utama",
+        "description": "",
+        "status": "IN_PROGRESS",
+        "priority": "HIGH",
+        "dueDate": null,
+        "projectId": 1,
+        "assigneeId": 3,
+        "createdAt": "2026-12-27T02:57:01.628Z",
+        "updatedAt": "2026-12-27T02:57:01.628Z"
+      },
+      {
+        "id": 3,
+        "title": "Setup hosting & domain",
+        "description": "",
+        "status": "TODO",
+        "priority": "MEDIUM",
+        "dueDate": null,
+        "projectId": 1,
+        "assigneeId": 2,
+        "createdAt": "2026-12-27T02:57:01.628Z",
+        "updatedAt": "2026-12-27T02:57:01.628Z"
+      }
+    ]
+  }
+}
