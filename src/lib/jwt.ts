@@ -15,7 +15,8 @@ export interface SessionPayload {
 }
 
 function getSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET ?? "dev-secret-change-me";
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET belum diisi");
   return new TextEncoder().encode(secret);
 }
 
