@@ -56,9 +56,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: Me | null) => setMe(data?.user ?? null));
-  }, []);
+      .then((res) => {
+        if (res.status === 401) {
+          router.replace("/login");
+          return null;
+        }
+        return res.ok ? res.json() : null;
+      })
+      .then((data: Me | null) => {
+        if (data?.user) setMe(data.user);
+      })
+      .catch(() => setMe(null));
+  }, [router]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });

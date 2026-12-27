@@ -26,26 +26,34 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const exists = await prisma.user.findUnique({ where: { email } });
-  if (exists) {
-    return NextResponse.json({ error: "Email sudah terdaftar" }, { status: 409 });
+  try {
+    const exists = await prisma.user.findUnique({ where: { email } });
+    if (exists) {
+      return NextResponse.json({ error: "Email sudah terdaftar" }, { status: 409 });
+    }
+
+    // Pendaftaran mandiri selalu sebagai MEMBER; role lain dibuat oleh ADMIN.
+    const user = await prisma.user.create({
+      data: { name, email, passwordHash: await hashPassword(password), role: "MEMBER" },
+      select: { id: true, name: true, email: true, role: true },
+    });
+
+    const token = await createSessionToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role as "MEMBER",
+    });
+
+    const res = NextResponse.json({ user }, { status: 201 });
+    setSessionCookie(res, token, req);
+    return res;
+  } catch (err) {
+    console.error("[POST /api/auth/register]", err);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan pada server. Silakan coba lagi." },
+      { status: 500 }
+    );
   }
-
-  // Pendaftaran mandiri selalu sebagai MEMBER; role lain dibuat oleh ADMIN.
-  const user = await prisma.user.create({
-    data: { name, email, passwordHash: await hashPassword(password), role: "MEMBER" },
-    select: { id: true, name: true, email: true, role: true },
-  });
-
-  const token = await createSessionToken({
-    userId: user.id,
-    email: user.email,
-    role: user.role as "MEMBER",
-  });
-
-  const res = NextResponse.json({ user }, { status: 201 });
-  setSessionCookie(res, token, req);
-  return res;
 }
 
 // Set cookie session; flag Secure hanya dikirim bila request lewat HTTPS
