@@ -1,14 +1,15 @@
 // Skema database Project Management Platform
-// Catatan: SQLite tidak mendukung enum Prisma, jadi role/status disimpan
-// sebagai String dengan validasi di layer aplikasi (src/lib/rbac.ts).
+// Role/status disimpan sebagai String agar portabel lintas provider.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Aktifkan baris di bawah bila pakai Neon / PgBouncer (connection pooling):
+  // directUrl = env("DIRECT_URL")
 }
 
 model User {
