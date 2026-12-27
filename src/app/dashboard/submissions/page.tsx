@@ -1,4 +1,5 @@
 "use client";
+"use client";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 interface Task { id: number; title: string; status: string }

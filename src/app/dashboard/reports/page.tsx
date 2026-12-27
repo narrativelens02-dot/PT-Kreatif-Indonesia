@@ -1,4 +1,5 @@
 "use client";
+"use client";
 import { useCallback, useEffect, useState } from "react";
 
 interface ReportUser  { id:number; name:string; email:string; role:string }

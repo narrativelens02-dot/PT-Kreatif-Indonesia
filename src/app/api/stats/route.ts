@@ -1,12 +1,8 @@
 import { NextResponse } from "next/server";
-
 import { requireSession, resolveUser } from "@/lib/api-auth";
 import { prisma } from "@/lib/prisma";
+import { toWeekYear } from "@/lib/rbac";
 
-// Statistik dashboard: total proyek, total tugas, tugas selesai (DONE),
-// dan tugas sedang dikerjakan (IN_PROGRESS).
-// ADMIN/MANAGER melihat statistik semua proyek; MEMBER hanya proyek/tugas
-// tempat dia menjadi anggota/assignee.
 export async function GET() {
   const { session, response } = await requireSession();
   if (!session) return response;
@@ -14,7 +10,8 @@ export async function GET() {
   const user = await resolveUser(session);
   if (!user) return NextResponse.json({ error: "User tidak ditemukan" }, { status: 401 });
 
-  const scopeAll = user.role === "ADMIN" || user.role === "MANAGER";
+  const scopeAll = ["ADMIN", "MANAGER", "HRD"].includes(user.role);
+  const currentWeek = toWeekYear();
 
   const projects = scopeAll
     ? await prisma.project.findMany({ select: { id: true } })
@@ -24,22 +21,55 @@ export async function GET() {
       });
 
   const projectIds = projects.map((p) => p.id);
+  const taskFilter = scopeAll ? {} : { projectId: { in: projectIds } };
 
-  const memberTaskFilter = { projectId: { in: projectIds } };
-  const [totalTasks, doneTasks, inProgressTasks] = await Promise.all([
-    prisma.task.count({ where: scopeAll ? {} : memberTaskFilter }),
-    prisma.task.count({
-      where: { status: "DONE", ...(scopeAll ? {} : memberTaskFilter) },
-    }),
-    prisma.task.count({
-      where: { status: "IN_PROGRESS", ...(scopeAll ? {} : memberTaskFilter) },
+  const [totalTasks, doneTasks, inProgressTasks,
+         totalSubmissions, pendingReviews, myKpi] = await Promise.all([
+    prisma.task.count({ where: taskFilter }),
+    prisma.task.count({ where: { status: "DONE",        ...taskFilter } }),
+    prisma.task.count({ where: { status: "IN_PROGRESS", ...taskFilter } }),
+
+    // Submission: privileged lihat semua, member lihat sendiri
+    scopeAll
+      ? prisma.workSubmission.count()
+      : prisma.workSubmission.count({ where: { submittedBy: user.id } }),
+
+    // Review pending (hanya untuk Manager/Admin)
+    scopeAll && user.role !== "HRD"
+      ? prisma.checklistReview.count({ where: { status: "PENDING" } })
+      : Promise.resolve(0),
+
+    // Skor KPI minggu ini milik user (semua role)
+    prisma.kpiScore.findFirst({
+      where: { userId: user.id, weekYear: currentWeek },
+      select: { finalScore: true, rawScore: true, bonus: true, weekYear: true },
     }),
   ]);
+
+  // Extra untuk HRD/Admin: jumlah karyawan & skor rata-rata minggu ini
+  let avgKpiThisWeek: number | null = null;
+  let totalEmployees: number | null = null;
+  if (scopeAll) {
+    const weekScores = await prisma.kpiScore.findMany({
+      where: { weekYear: currentWeek },
+      select: { finalScore: true },
+    });
+    totalEmployees = await prisma.user.count({ where: { role: "MEMBER" } });
+    avgKpiThisWeek = weekScores.length > 0
+      ? Math.round((weekScores.reduce((a, b) => a + b.finalScore, 0) / weekScores.length) * 10) / 10
+      : null;
+  }
 
   return NextResponse.json({
     totalProjects: projects.length,
     totalTasks,
     doneTasks,
     inProgressTasks,
+    totalSubmissions,
+    pendingReviews,
+    myKpi,
+    avgKpiThisWeek,
+    totalEmployees,
+    currentWeek,
   });
 }
