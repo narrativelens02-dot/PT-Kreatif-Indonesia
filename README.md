@@ -41,18 +41,28 @@ src/proxy.ts              # Proteksi rute /dashboard (konvensi Next.js 16)
 
 ```bash
 npm install
-npm run db:push     # buat SQLite dev.db dari skema
-npm run db:seed     # data awal (opsional)
+cp .env.example .env   # isi DATABASE_URL, DIRECT_URL, JWT_SECRET
+npm run db:push        # push skema ke PostgreSQL / Neon
+npm run db:seed        # data awal (opsional)
 npm run dev
 ```
 
-Buka http://localhost:3000. Akun seed:
+Buka http://localhost:3000. Akun seed (password: `password123`):
+`admin@kreatif.id` (ADMIN) · `manager@kreatif.id` (MANAGER) · `member@kreatif.id` (MEMBER)
 
-- admin@kreatif.id / password123 (ADMIN)
-- manager@kreatif.id / password123 (MANAGER)
-- member@kreatif.id / password123 (MEMBER)
+## Database (Neon PostgreSQL)
 
-## Produksi
+Projek ini menggunakan **Neon Lakebase Postgres** (serverless PostgreSQL).
+
+- `DATABASE_URL` — pooled connection (`-pooler`) untuk query aplikasi
+- `DIRECT_URL` — direct connection (tanpa `-pooler`) untuk Prisma migrations
+
+Untuk mendapatkan connection string:
+1. Buka [console.neon.tech](https://console.neon.tech)
+2. Pilih project → **Connection Details**
+3. Salin **Pooled** ke `DATABASE_URL` dan **Direct** ke `DIRECT_URL`
+
+## Produksi (Vercel)
 
 - Ganti `DATABASE_URL` di `.env` ke PostgreSQL dan ubah `provider` di `prisma/schema.prisma`.
 - Set `JWT_SECRET` yang panjang dan acak.
